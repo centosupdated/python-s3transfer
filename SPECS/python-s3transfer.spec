@@ -1,47 +1,32 @@
-%if 0%{?rhel} && 0%{?rhel} <= 7
-# Minimum nose version is 1.3.3, while EL7 has 1.3.0
-%bcond_with tests
-%else
-%bcond_without tests
-%endif
+%global srcname s3transfer
+%global _description \
+S3transfer is a Python library for managing Amazon S3 transfers.
 
-%global pypi_name s3transfer
-
-Name:           python-%{pypi_name}
-Version:        0.1.13
+Name:           python-%{srcname}
+Version:        0.4.2
 Release:        1%{?dist}
-Summary:        An Amazon S3 Transfer Manager
+Summary:        Amazon S3 Transfer Manager
 
 License:        ASL 2.0
-URL:            https://github.com/boto/s3transfer
-Source0:        https://pypi.io/packages/source/s/%{pypi_name}/%{pypi_name}-%{version}.tar.gz
+URL:            https://pypi.org/project/s3transfer/
+Source0:        %{pypi_source}
+
 BuildArch:      noarch
 
-%description
-S3transfer is a Python library for managing Amazon S3 transfers.
+%description %{_description}
 
-%package -n     python3-%{pypi_name}
-Summary:        An Amazon S3 Transfer Manager
+%package -n python3-%{srcname}
+Summary:        %{summary}
 BuildRequires:  python3-devel
 BuildRequires:  python3-setuptools
-%if %{with tests}
-BuildRequires:  python3-nose
-BuildRequires:  python3-mock
-BuildRequires:  python3-wheel
-BuildRequires:  python3-botocore
-BuildRequires:  python3-coverage
-BuildRequires:  python3-unittest2
-%endif # tests
-Requires:       python3-botocore
-%{?python_provide:%python_provide python3-%{pypi_name}}
 
-%description -n python3-%{pypi_name}
-S3transfer is a Python library for managing Amazon S3 transfers.
+%description -n python3-%{srcname} %{_description}
+
+Python 3 version.
 
 %prep
-%setup -q -n %{pypi_name}-%{version}
-# Remove online tests (see https://github.com/boto/s3transfer/issues/8)
-rm -rf tests/integration
+%autosetup -n %{srcname}-%{version}
+rm -vrf *.egg-info
 
 %build
 %py3_build
@@ -49,61 +34,75 @@ rm -rf tests/integration
 %install
 %py3_install
 
-%if %{with tests}
-%check
-nosetests-%{python3_version} --with-coverage --cover-erase --cover-package s3transfer --with-xunit --cover-xml -v tests/unit/ tests/functional/
-%endif # tests
-
-%files -n python3-%{pypi_name} 
-%doc README.rst
+%files -n python3-%{srcname}
 %license LICENSE.txt
-%{python3_sitelib}/%{pypi_name}
-%{python3_sitelib}/%{pypi_name}-%{version}-py?.?.egg-info
+%doc README.rst
+%{python3_sitelib}/%{srcname}/
+%{python3_sitelib}/%{srcname}-*.egg-info/
 
 %changelog
-* Mon Jun 11 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.1.13-1
-- Update to 0.1.13
-- Remove python2 package
+* Fri Apr 23 2021 Gwyn Ciesla <gwync@protonmail.com> - 0.4.2-1
+- 0.4.2
 
-* Sat Feb 11 2017 Fedora Release Engineering <releng@fedoraproject.org> - 0.1.10-2
-- Rebuilt for https://fedoraproject.org/wiki/Fedora_26_Mass_Rebuild
+* Thu Apr 22 2021 Gwyn Ciesla <gwync@protonmail.com> - 0.4.1-1
+- 0.4.1
 
-* Wed Dec 28 2016 Fabio Alessandro Locati <fale@fedoraproject.org> - 0.1.10-1
-- Update to 0.1.10
+* Mon Apr 19 2021 Gwyn Ciesla <gwync@protonmail.com> - 0.4.0-1
+- 0.4.0
 
-* Mon Dec 19 2016 Miro Hrončok <mhroncok@redhat.com> - 0.1.9-2
-- Rebuild for Python 3.6
+* Wed Apr 14 2021 Gwyn Ciesla <gwync@protonmail.com> - 0.3.7-1
+- 0.3.7
 
-* Thu Oct 27 2016 Fabio Alessandro Locati <fale@fedoraproject.org> - 0.1.9-1
-- Update to 0.1.9
+* Mon Mar 22 2021 Gwyn Ciesla <gwync@protonmail.com> - 0.3.6-1
+- 0.3.6
 
-* Mon Oct 10 2016 Fabio Alessandro Locati <fale@fedoraproject.org> - 0.1.7-1
-- Uodate to 0.1.7
+* Thu Mar 18 2021 Gwyn Ciesla <gwync@protonmail.com> - 0.3.5-1
+- 0.3.5
 
-* Sun Oct 02 2016 Fabio Alessandro Locati <fale@fedoraproject.org> - 0.1.5-1
-- Update to 0.1.5
+* Wed Jan 27 2021 Fedora Release Engineering <releng@fedoraproject.org> - 0.3.4-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_34_Mass_Rebuild
 
-* Wed Sep 28 2016 Fabio Alessandro Locati <fale@fedoraproject.org> - 0.1.4-1
-- Update to 0.1.4
+* Tue Jan 12 2021 Gwyn Ciesla <gwync@protonmail.com> - 0.3.4-1
+- 0.3.4
 
-* Wed Sep 07 2016 Fabio Alessandro Locati <fale@fedoraproject.org> - 0.1.3-1
-- Update to 0.1.3
+* Wed Jul 29 2020 Fedora Release Engineering <releng@fedoraproject.org> - 0.3.3-3
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_33_Mass_Rebuild
 
-* Thu Aug 04 2016 Fabio Alessandro Locati <fale@fedoraproject.org> - 0.1.1-1
-- Update to 0.1.1
+* Sun May 24 2020 Miro Hrončok <mhroncok@redhat.com> - 0.3.3-2
+- Rebuilt for Python 3.9
 
-* Tue Aug 02 2016 Fabio Alessandro Locati <fale@fedoraproject.org> - 0.1.0-1
-- Update to 0.1.0
+* Thu Mar 12 2020 Gwyn Ciesla <gwync@protonmail.com> - 0.3.3-1
+- 0.3.3
 
-* Tue Jul 19 2016 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 0.0.1-4
-- https://fedoraproject.org/wiki/Changes/Automatic_Provides_for_Python_RPM_Packages
+* Thu Jan 30 2020 Fedora Release Engineering <releng@fedoraproject.org> - 0.3.0-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
 
-* Wed Feb 24 2016 Fabio Alessandro Locati <fale@fedoraproject.org> - 0.0.1-3
-- Cleanup the spec a little bit
-- Remove patch
+* Mon Jan 13 2020 Charalampos Stratakis <cstratak@redhat.com> - 0.3.0-1
+- Update to 0.3.0 (rhbz#1717156)
 
-* Tue Feb 23 2016 Fabio Alessandro Locati <fale@fedoraproject.org> - 0.0.1-2
-- Add patch to remove tests needing web connection
+* Tue Nov 19 2019 Orion Poplawski <orion@nwra.com> - 0.2.1-1
+- Update to 0.2.1
 
-* Tue Feb 23 2016 Fabio Alessandro Locati <fale@fedoraproject.org> - 0.0.1-1
-- Initial package.
+* Thu Oct 03 2019 Miro Hrončok <mhroncok@redhat.com> - 0.2.0-4
+- Rebuilt for Python 3.8.0rc1 (#1748018)
+
+* Mon Aug 19 2019 Miro Hrončok <mhroncok@redhat.com> - 0.2.0-3
+- Rebuilt for Python 3.8
+
+* Fri Jul 26 2019 Fedora Release Engineering <releng@fedoraproject.org> - 0.2.0-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_31_Mass_Rebuild
+
+* Fri Feb 15 2019 Igor Gnatenko <ignatenkobrain@fedoraproject.org> - 0.2.0-1
+- Update to 0.2.0
+
+* Sat Feb 02 2019 Fedora Release Engineering <releng@fedoraproject.org> - 0.1.13-6
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_30_Mass_Rebuild
+
+* Mon Jan 14 2019 Ankur Sinha <ankursinha AT fedoraproject DOT org> - 0.1.13-5
+- Bump spec to ensure rawhide version > stable releases
+
+* Mon Jan 14 2019 Ankur Sinha <ankursinha AT fedoraproject DOT org> - 0.1.13-2
+- specify python3 subpackage in files section
+
+* Thu Dec 27 2018 Igor Gnatenko <ignatenkobrain@fedoraproject.org> - 0.1.13-1
+- Initial package
