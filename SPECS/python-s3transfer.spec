@@ -3,8 +3,8 @@
 S3transfer is a Python library for managing Amazon S3 transfers.
 
 Name:           python-%{srcname}
-Version:        0.4.2
-Release:        1%{?dist}
+Version:        0.5.0
+Release:        2%{?dist}
 Summary:        Amazon S3 Transfer Manager
 
 License:        ASL 2.0
@@ -17,15 +17,21 @@ BuildArch:      noarch
 
 %package -n python3-%{srcname}
 Summary:        %{summary}
+
 BuildRequires:  python3-devel
 BuildRequires:  python3-setuptools
+# required to run the test suite
+BuildRequires:  python3-botocore        >= 1.12.36
+BuildRequires:  python3-botocore        < 2.0
+BuildRequires:  python3-mock
+BuildRequires:  python3-pytest
 
 %description -n python3-%{srcname} %{_description}
 
 Python 3 version.
 
 %prep
-%autosetup -n %{srcname}-%{version}
+%autosetup -n %{srcname}-%{version} -p1
 rm -vrf *.egg-info
 
 %build
@@ -34,6 +40,10 @@ rm -vrf *.egg-info
 %install
 %py3_install
 
+%check
+cd tests
+pytest-%{python3_version} unit functional
+
 %files -n python3-%{srcname}
 %license LICENSE.txt
 %doc README.rst
@@ -41,6 +51,18 @@ rm -vrf *.egg-info
 %{python3_sitelib}/%{srcname}-*.egg-info/
 
 %changelog
+* Fri Jul 23 2021 Fedora Release Engineering <releng@fedoraproject.org> - 0.5.0-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_35_Mass_Rebuild
+
+* Thu Jul 15 2021 Gwyn Ciesla <gwync@protonmail.com> - 0.5.0-1
+- 0.5.0
+
+* Fri Jun 04 2021 Python Maint <python-maint@redhat.com> - 0.4.2-3
+- Rebuilt for Python 3.10
+
+* Fri May 14 2021 Felix Schwarz <fschwarz@fedoraproject.org> - 0.4.2-2
+- run test suite as part of the build process
+
 * Fri Apr 23 2021 Gwyn Ciesla <gwync@protonmail.com> - 0.4.2-1
 - 0.4.2
 
