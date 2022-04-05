@@ -7,6 +7,8 @@
 %bcond_without tests
 %endif
 
+%define __python /usr/bin/python2
+
 %global pypi_name s3transfer
 
 %global bundled_lib_dir    bundled
@@ -14,15 +16,18 @@
 %global futures_version    3.0.3
 %global futures_dir        %{bundled_lib_dir}/futures
 # python-botocore
-%global botocore_version   1.8.35
+%global botocore_version   1.23.46
 %global botocore_dir       %{bundled_lib_dir}/botocore
 # python-jmespath
 %global jmespath_version   0.9.0
 %global jmespath_dir       %{bundled_lib_dir}/jmespath
+# python-urllib3
+%global urllib3_version    1.26.8
+%global urllib3_dir        %{bundled_lib_dir}/urllib3
 
 Name:           python-%{pypi_name}
 Version:        0.1.13
-Release:        1%{?dist}
+Release:        1%{?dist}.2
 Summary:        An Amazon S3 Transfer Manager
 
 License:        ASL 2.0
@@ -31,14 +36,16 @@ Source0:        %{pypi_name}-%{version}.tar.gz
 Source1:        https://pypi.python.org/packages/source/f/futures/futures-%{futures_version}.tar.gz
 Source2:        https://pypi.io/packages/source/b/botocore/botocore-%{botocore_version}.tar.gz
 Source3:        https://pypi.python.org/packages/source/j/jmespath/jmespath-%{jmespath_version}.tar.gz
+Source4:        https://github.com/urllib3/urllib3/archive/%{urllib3_version}/urllib3-%{urllib3_version}.tar.gz
+
 Patch0:         bundled-futures-botocore-jmespath.patch
-Patch1:         botocore-1.8.35-fix_dateutil_version.patch
+Patch1:         python2-fixes.patch
 
 BuildArch:      noarch
 
 BuildRequires:  python-devel
 BuildRequires:  python-setuptools
-Obsoletes:      python2-%{pypi_name}
+Obsoletes:      python2-%{pypi_name} <= %{version}
 %if %{with tests}
 BuildRequires:  python-nose
 BuildRequires:  python-mock
@@ -61,6 +68,8 @@ Provides:       bundled(python-botocore) = %{botocore_version}
 Provides:       bundled(python-jmespath) = %{jmespath_version}
 Requires:       python-dateutil >= 1.4
 Requires:       python-docutils >= 0.10
+# python-urllib3 bundle
+Provides:       bundled(python-urllib3) = %{urllib3_version}
 
 %description
 S3transfer is a Python library for managing Amazon S3 transfers.
@@ -107,16 +116,20 @@ cp %{botocore_dir}/README.rst botocore_README.rst
 # python-jmespath bundle
 tar -xzf %SOURCE3 -C %{bundled_lib_dir}
 mv %{bundled_lib_dir}/jmespath-%{jmespath_version} %{jmespath_dir}
-cp %{botocore_dir}/LICENSE.txt jmespath_LICENSE.txt
-cp %{botocore_dir}/README.rst jmespath_README.rst
+cp %{jmespath_dir}/LICENSE.txt jmespath_LICENSE.txt
+cp %{jmespath_dir}/README.rst jmespath_README.rst
+
+# python-urllib3 bundle
+tar -xzf %SOURCE4 -C %{bundled_lib_dir}
+mv %{bundled_lib_dir}/urllib3-%{urllib3_version} %{urllib3_dir}
+cp %{urllib3_dir}/LICENSE.txt urllib3_LICENSE.txt
+cp %{urllib3_dir}/README.rst urllib3_README.rst
 
 # append bundled-directory to search path
 %patch0 -p1
+%patch1 -p1
 
 pushd %{botocore_dir}
-%patch1 -p1
-sed -i -e '1 d' botocore/vendored/requests/packages/chardet/chardetect.py
-sed -i -e '1 d' botocore/vendored/requests/certs.py
 rm -rf botocore.egg-info
 # Remove online tests
 rm -rf tests/integration
@@ -144,7 +157,12 @@ popd
 
 # python-jmespath bundle
 pushd %{jmespath_dir}
-CFLAGS="%{optflags}" %{__python} setup.py %{?py_setup_args} build --executable="%{__python2} -s"
+CFLAGS="%{optflags}" %{__python2} setup.py %{?py_setup_args} build --executable="%{__python2} -s"
+popd
+
+# python-urllib3 bundle
+pushd %{urllib3_dir}
+CFLAGS="%{optflags}" %{__python2} setup.py %{?py_setup_args} build --executable="%{__python2} -s"
 popd
 
 %install
@@ -155,20 +173,25 @@ popd
 
 # python-futures bundle
 pushd %{futures_dir}
-%{__python2} setup.py install -O1 --skip-build --root %{buildroot} --install-lib %{_libdir}/fence-agents/bundled
+%{__python2} setup.py install -O1 --skip-build --root %{buildroot} --install-lib %{_usr}/lib/fence-agents/bundled
 popd
 
 # python-botocore bundle
 pushd %{botocore_dir}
-%{__python2} setup.py install -O1 --skip-build --root %{buildroot} --install-lib %{_libdir}/fence-agents/bundled
+%{__python2} setup.py install -O1 --skip-build --root %{buildroot} --install-lib %{_usr}/lib/fence-agents/bundled
 popd
 
 # python-jmespath bundle
 pushd %{jmespath_dir}
-CFLAGS="%{optflags}" %{__python} setup.py %{?py_setup_args} install -O1 --skip-build --root %{buildroot} --install-lib %{_libdir}/fence-agents/bundled
+CFLAGS="%{optflags}" %{__python2} setup.py %{?py_setup_args} install -O1 --skip-build --root %{buildroot} --install-lib %{_usr}/lib/fence-agents/bundled
 mv %{buildroot}/%{_bindir}/jp.py %{buildroot}/%{_bindir}/jp.py-%{python2_version}
 ln -sf %{_bindir}/jp.py-%{python2_version} %{buildroot}/%{_bindir}/jp.py-2
 ln -sf %{_bindir}/jp.py-%{python2_version} %{buildroot}/%{_bindir}/jp.py
+popd
+
+# python-urllib3 bundle
+pushd %{urllib3_dir}
+%{__python2} setup.py install -O1 --skip-build --root %{buildroot} --install-lib %{_usr}/lib/fence-agents/bundled
 popd
 
 %if %{with tests}
@@ -186,7 +209,7 @@ nosetests-%{python3_version} --with-coverage --cover-erase --cover-package s3tra
 %{python_sitelib}/%{pypi_name}
 %{python_sitelib}/%{pypi_name}-%{version}-py?.?.egg-info
 # python-futures and python-botocore bundles
-%{_libdir}/fence-agents/bundled
+%{_usr}/lib/fence-agents/bundled
 %exclude %{_bindir}/jp.py*
 
 %if %{with python3}
@@ -198,6 +221,11 @@ nosetests-%{python3_version} --with-coverage --cover-erase --cover-package s3tra
 %endif # python3
 
 %changelog
+* Tue Feb 22 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.1.13-1.2
+- Upgrade python-botocore to fix IMDSv2 support
+
+  Resolves: rhbz#2050751
+
 * Thu May 24 2018 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.1.13-1
 - Fix "python2-s3transfer" from EPEL issue by adding it to Obsoletes
 - Rebase to v0.1.13 to fix missing "max_bandwidth" issue

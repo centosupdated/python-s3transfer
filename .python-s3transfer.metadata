@@ -1,4 +1,5 @@
-c840d5ad691cb1558d3c194b03d7059ba7c51808 SOURCES/botocore-1.8.35.tar.gz
+2512ff4ef016cad0b916006f6acf2a309f908c4d SOURCES/botocore-1.23.46.tar.gz
 dc5271473c4b8eda549b66339bee0f916cce1e92 SOURCES/futures-3.0.3.tar.gz
 642800c1bc901a440639d5743c9cd74ba59c2d4a SOURCES/jmespath-0.9.0.tar.gz
 a20649f9ae6b363fd8064b3b45c1227db8162e81 SOURCES/s3transfer-0.1.13.tar.gz
+55f71da2d6ac16ef5a36510ec3efd112f17f2cea SOURCES/urllib3-1.26.8.tar.gz
