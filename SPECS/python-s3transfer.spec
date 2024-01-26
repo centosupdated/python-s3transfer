@@ -3,8 +3,8 @@
 S3transfer is a Python library for managing Amazon S3 transfers.
 
 Name:           python-%{srcname}
-Version:        0.7.0
-Release:        1%{?dist}
+Version:        0.10.0
+Release:        2%{?dist}
 Summary:        Amazon S3 Transfer Manager
 
 License:        Apache-2.0
@@ -51,6 +51,21 @@ Python 3 version.
 
 
 %changelog
+* Mon Jan 22 2024 Fedora Release Engineering <releng@fedoraproject.org> - 0.10.0-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_40_Mass_Rebuild
+
+* Fri Dec 22 2023 Benjamin A. Beasley <code@musicinmybrain.net> - 0.10.0-1
+- Update to 0.10.0 (close RHBZ#2255577; fix RHBZ#2255624)
+
+* Thu Dec 14 2023 Gwyn Ciesla <gwync@protonmail.com> - 0.9.0-1
+- 0.9.0
+
+* Thu Nov 30 2023 Gwyn Ciesla <gwync@protonmail.com> - 0.8.2-1
+- 0.8.2
+
+* Mon Nov 27 2023 Gwyn Ciesla <gwync@protonmail.com> - 0.8.0-1
+- 0.8.0
+
 * Thu Sep 28 2023 Gwyn Ciesla <gwync@protonmail.com> - 0.7.0-1
 - 0.7.0
 
