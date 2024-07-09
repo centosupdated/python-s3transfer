@@ -3,7 +3,7 @@
 S3transfer is a Python library for managing Amazon S3 transfers.
 
 Name:           python-%{srcname}
-Version:        0.10.1
+Version:        0.10.2
 Release:        1%{?dist}
 Summary:        Amazon S3 Transfer Manager
 
@@ -51,6 +51,12 @@ Python 3 version.
 
 
 %changelog
+* Fri Jul 05 2024 Gwyn Ciesla <gwync@protonmail.com> - 0.10.2-1
+- 0.10.2
+
+* Sat Jun 08 2024 Python Maint <python-maint@redhat.com> - 0.10.1-2
+- Rebuilt for Python 3.13
+
 * Mon Mar 18 2024 Gwyn Ciesla <gwync@protonmail.com> - 0.10.1-1
 - 0.10.1
 
